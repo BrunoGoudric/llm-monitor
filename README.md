@@ -50,6 +50,43 @@ The application will be available at `http://localhost:8080`.
 | GET    | /health  | Service health check                        |
 | POST   | /chat    | Generate an LLM response (currently mocked) |
 
+## Automated Testing
+
+The project uses Go's native testing framework and follows the Arrange, Act, Assert (AAA) pattern.
+
+### Current Test Coverage
+
+| Package     | Tests | Statement Coverage |
+| ----------- | ----: | -----------------: |
+| ChatService |     3 |               100% |
+
+### Tested Scenarios
+
+- Successful prompt execution.
+- Empty prompt validation.
+- Whitespace-only prompt validation.
+
+### Running Tests
+
+```bash
+go test -v ./...
+```
+
+### Checking Code Coverage
+
+```bash
+go test -cover ./...
+```
+
+### Generating an HTML Coverage Report
+
+```bash
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
+```
+
+Unit tests use the MockProvider, avoiding external API dependencies and unnecessary LLM API costs.
+
 ## Roadmap
 
 - [x] Environment setup
