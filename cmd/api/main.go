@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
 
+	"llm-monitor/internal/config"
 	"llm-monitor/internal/handlers"
 	"llm-monitor/internal/providers"
 	"llm-monitor/internal/router"
@@ -12,7 +14,34 @@ import (
 )
 
 func main() {
-	provider := providers.NewMockProvider()
+	cfg := config.Load()
+
+	var provider providers.LLMProvider
+
+	switch cfg.LLMProvider {
+
+	case "gemini":
+		geminiProvider, err := providers.NewGeminiProvider(
+			context.Background(),
+			cfg.GeminiAPIKey,
+			cfg.GeminiModel,
+		)
+
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		provider = geminiProvider
+
+	case "mock":
+		provider = providers.NewMockProvider()
+
+	default:
+		log.Fatalf(
+			"Provedor não suportado: %s",
+			cfg.LLMProvider,
+		)
+	}
 
 	chatService := services.NewChatService(provider)
 
@@ -21,7 +50,7 @@ func main() {
 	mux := router.NewRouter(chatHandler)
 
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              ":" + cfg.Port,
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
@@ -29,7 +58,8 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	log.Println("Servidor rodando na porta 8080")
+	log.Printf("Provider: %s", cfg.LLMProvider)
+	log.Printf("Servidor rodando na porta %s", cfg.Port)
 
 	log.Fatal(server.ListenAndServe())
 }

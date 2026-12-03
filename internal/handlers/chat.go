@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 
 	"llm-monitor/internal/models"
@@ -51,6 +52,8 @@ func (h *ChatHandler) Handle(
 			})
 			return
 		}
+
+		log.Printf("[ChatHandler] Erro ao executar chat: %v", err)
 
 		w.WriteHeader(http.StatusInternalServerError)
 
