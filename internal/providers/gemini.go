@@ -12,9 +12,19 @@ import (
 	"google.golang.org/genai"
 )
 
+// ContentGenerator define o contrato para geração de conteúdo.
+type ContentGenerator interface {
+	GenerateContent(
+		ctx context.Context,
+		model string,
+		contents []*genai.Content,
+		config *genai.GenerateContentConfig,
+	) (*genai.GenerateContentResponse, error)
+}
+
 type GeminiProvider struct {
-	client *genai.Client
-	model  string
+	generator ContentGenerator
+	model     string
 }
 
 func NewGeminiProvider(
@@ -42,8 +52,8 @@ func NewGeminiProvider(
 	}
 
 	return &GeminiProvider{
-		client: client,
-		model:  model,
+		generator: client.Models,
+		model:     model,
 	}, nil
 }
 
@@ -60,7 +70,7 @@ func (p *GeminiProvider) Generate(
 
 	start := time.Now()
 
-	result, err := p.client.Models.GenerateContent(
+	result, err := p.generator.GenerateContent(
 		ctx,
 		p.model,
 		genai.Text(prompt),
@@ -105,4 +115,6 @@ func (p *GeminiProvider) Generate(
 	return response, nil
 }
 
+// Verificações de implementação das interfaces.
 var _ LLMProvider = (*GeminiProvider)(nil)
+var _ ContentGenerator = (*genai.Models)(nil)
